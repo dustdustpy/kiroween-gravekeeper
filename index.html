@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Gravekeeper — a haunted graveyard for dead code</title>
+<meta name="description" content="Bury your deprecated code with dignity. Resurrect it with a Kiro-ready spec." />
+<meta name="theme-color" content="#0b0710" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🪦</text></svg>" />
+<link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body>
+<canvas id="fog" aria-hidden="true"></canvas>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true">🪦</span>
+    <div>
+      <h1>Gravekeeper</h1>
+      <p class="tagline">A cemetery for dead code — and a way back for the good ones.</p>
+    </div>
+  </div>
+  <nav class="topnav">
+    <button id="btn-add" class="ghost-btn" type="button">＋ Bury something</button>
+    <button id="btn-about" class="ghost-btn" type="button">How it works</button>
+  </nav>
+</header>
+
+<main>
+  <section class="intro">
+    <div class="intro-copy">
+      <h2>Every repo has a graveyard.</h2>
+      <p>
+        The <code>legacy/</code> folder nobody opens. The OAuth flow replaced twice.
+        The cron job still pointing at a server that no longer exists.
+        Bury it here with an epitaph — then <strong>resurrect</strong> the ones worth saving
+        as a Kiro-ready spec.
+      </p>
+    </div>
+    <dl class="stats">
+      <div><dt>Graves</dt><dd id="stat-graves">0</dd></div>
+      <div><dt>Causes of death</dt><dd id="stat-causes">0</dd></div>
+      <div><dt>Resurrected</dt><dd id="stat-res">0</dd></div>
+    </dl>
+  </section>
+
+  <section class="toolbar" aria-label="Filters">
+    <label class="search">
+      <span class="visually-hidden">Search graves</span>
+      <input id="search" type="search" placeholder="Search epitaphs, modules, causes…" autocomplete="off" />
+    </label>
+    <div class="chips" id="chips" role="group" aria-label="Filter by cause"></div>
+  </section>
+
+  <section class="graveyard" id="graveyard" aria-live="polite"></section>
+  <p class="empty" id="empty" hidden>No graves match that search. Even the dead keep secrets.</p>
+</main>
+
+<footer class="site-foot">
+  <p>Built for <strong>Kiroween 2026</strong> · Costume Contest · spec-driven with Kiro.</p>
+</footer>
+
+<!-- Grave detail -->
+<dialog id="dialog-grave" class="panel">
+  <form method="dialog" class="panel-head">
+    <h3 id="g-title">Grave</h3>
+    <button class="icon-btn" value="close" aria-label="Close">✕</button>
+  </form>
+  <div class="panel-body">
+    <p class="epitaph" id="g-epitaph"></p>
+    <dl class="meta">
+      <div><dt>Module</dt><dd id="g-module"></dd></div>
+      <div><dt>Born</dt><dd id="g-born"></dd></div>
+      <div><dt>Died</dt><dd id="g-died"></dd></div>
+      <div><dt>Cause</dt><dd id="g-cause"></dd></div>
+    </dl>
+    <div class="panel-actions">
+      <button class="primary-btn" id="g-resurrect" type="button">⚡ Resurrect as spec</button>
+      <button class="ghost-btn" id="g-remove" type="button">Remove grave</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- Resurrect output -->
+<dialog id="dialog-spec" class="panel wide">
+  <form method="dialog" class="panel-head">
+    <h3>Kiro spec draft</h3>
+    <button class="icon-btn" value="close" aria-label="Close">✕</button>
+  </form>
+  <div class="panel-body">
+    <p class="hint">Paste this into <code>.kiro/specs/</code> and let Kiro take it from here.</p>
+    <pre id="spec-out" tabindex="0"></pre>
+    <div class="panel-actions">
+      <button class="primary-btn" id="btn-copy" type="button">Copy spec</button>
+      <span class="copied" id="copied" hidden>Copied ✓</span>
+    </div>
+  </div>
+</dialog>
+
+<!-- Add grave -->
+<dialog id="dialog-add" class="panel">
+  <form method="dialog" class="panel-head">
+    <h3>Bury something</h3>
+    <button class="icon-btn" value="close" aria-label="Close">✕</button>
+  </form>
+  <div class="panel-body">
+    <label>Name<input id="a-name" required maxlength="48" placeholder="legacyAuthMiddleware" /></label>
+    <label>Module / path<input id="a-module" maxlength="64" placeholder="src/legacy/auth.js" /></label>
+    <label>Epitaph<textarea id="a-epitaph" rows="3" maxlength="160" placeholder="It held the door for eight years."></textarea></label>
+    <div class="two-col">
+      <label>Born<input id="a-born" type="date" /></label>
+      <label>Died<input id="a-died" type="date" /></label>
+    </div>
+    <label>Cause
+      <select id="a-cause">
+        <option>Refactor</option>
+        <option>Deprecated API</option>
+        <option>Scope creep</option>
+        <option>Never shipped</option>
+        <option>Rewrite</option>
+        <option>Mysterious</option>
+      </select>
+    </label>
+    <div class="panel-actions">
+      <button class="primary-btn" id="a-save" type="button">Bury it</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- About -->
+<dialog id="dialog-about" class="panel">
+  <form method="dialog" class="panel-head">
+    <h3>How it works</h3>
+    <button class="icon-btn" value="close" aria-label="Close">✕</button>
+  </form>
+  <div class="panel-body prose">
+    <p><strong>1. Bury.</strong> Add a dead module with a name, dates, cause, and an epitaph. Graves are stored in your browser.</p>
+    <p><strong>2. Wander.</strong> Filter by cause, search epitaphs, open a grave to read its story.</p>
+    <p><strong>3. Resurrect.</strong> Pick a grave worth saving — Gravekeeper drafts a Kiro spec (requirements, design, tasks) you can drop into <code>.kiro/specs/</code>.</p>
+    <p class="hint">Nothing leaves your machine. No accounts, no tracking, no server.</p>
+  </div>
+</dialog>
+
+<script src="assets/app.js"></script>
+</body>
+</html>
